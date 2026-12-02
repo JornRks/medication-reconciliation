@@ -1,0 +1,10 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Outside record - Example Clinic
+
+Medication: EXAMPLEMED
+Dose: 10 mg
+Frequency: Once daily
+
+Medication: EXM
+Dose: 10 mg
+Frequency: Once daily

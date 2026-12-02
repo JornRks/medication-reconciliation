@@ -1,0 +1,7 @@
+[server]
+# Keep uploads small for this prototype (megabytes).
+maxUploadSize = 10
+
+[browser]
+# Do not send usage statistics from this local prototype.
+gatherUsageStats = false

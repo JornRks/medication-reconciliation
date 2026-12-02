@@ -1,0 +1,8 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Patient ID: DEMO-001
+Source: Practice's existing medication list (synthetic practice record system export)
+
+Medication: ExampleMed
+Dose: 10 mg
+Frequency: Once daily
+Status: Active

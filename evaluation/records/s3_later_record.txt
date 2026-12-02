@@ -1,0 +1,9 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Outside record - Example Clinic
+Visit date: 2026-09-15
+
+Medication: ExampleMed
+Dose: 10 mg
+Frequency: Daily
+Status: Active
+Note: Dose changed from 5 mg to 10 mg daily, effective 2026-09-01.

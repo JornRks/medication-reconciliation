@@ -1,0 +1,21 @@
+# Local virtual environment
+.venv/
+
+# Local credentials (only .env.example is committed)
+.env
+
+# Generated records, SQLite database, and stored uploads
+instance/
+data/
+*.db
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Course PDFs and personal documents (kept local)
+docs/
+
+# Editor settings
+.vscode/

@@ -1,0 +1,6 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Patient-provided medication list
+
+Medication: Examplex
+Frequency: Twice daily
+Status: Currently taking

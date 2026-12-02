@@ -1,0 +1,4 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Outside record - Example Clinic (free-text note)
+
+Current medications: ExampleMed 20 mg tablet, take once daily.

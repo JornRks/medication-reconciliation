@@ -1,0 +1,12 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Outside record - Example Clinic
+
+Medication: ExampleMed
+Dose: 10 mg
+Frequency: Once daily
+Status: Active
+
+Medication: DemoCalm
+Dose: 5 mg
+Frequency: At bedtime
+Status: Active

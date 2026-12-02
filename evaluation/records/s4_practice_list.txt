@@ -1,0 +1,7 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Practice existing medication list
+
+Medication: ExampleMed
+Dose: 10 mg
+Frequency: Once daily
+Status: Active

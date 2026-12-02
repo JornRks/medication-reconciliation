@@ -1,0 +1,6 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Patient-provided medication list
+
+Medication: ExampleMed
+Dose: 10 mg
+Frequency: Once daily

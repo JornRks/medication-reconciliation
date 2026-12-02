@@ -1,0 +1,8 @@
+SYNTHETIC TEST RECORD - NOT A REAL PATIENT
+Outside record - Example Clinic
+Visit date: 2026-03-01
+
+Medication: ExampleMed
+Dose: 5 mg
+Frequency: Daily
+Status: Active
