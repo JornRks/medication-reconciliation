@@ -40,12 +40,12 @@ medication list**.
 | **Extraction:** staff or the psychiatrist runs the local model (`qwen3:8b` through Ollama) or the original rule-based `extractor.py` on a document. Each entry keeps its source document, page, supporting quote, missing fields, and validation issues. | FR02, FR03, FR04, NFR03 |
 | Every extraction attempt is recorded with the method, model, prompt version, user, time, and any error. A failed attempt shows an error and can be retried. A document can only be extracted successfully once, so repeated clicks and reruns don't create duplicates. | NFR10, error table |
 | **Review:** only the psychiatrist can accept (with optional corrections) or reject an entry. Entries with validation issues can't be accepted until the reviewer ticks that they checked them. The originally extracted values are never overwritten. | FR07, NFR04, NFR08, NFR09 |
+| **Comparison across records:** groups entries whose names match after ignoring capitalization, spaces, and hyphens, and flags a dose, frequency, or status that differs. Similar names (for example `ExampleMed ER`) are flagged as a possible match but never merged. Display only: it never decides which value is correct. | FR05, FR11 |
 | **Finalized medication list:** shows only entries the psychiatrist explicitly accepted, with source, page, reviewer, time, and any correction. | FR07, NFR04 |
 | Data is kept in `instance/medrec.db` and is still there after a restart. | — |
 
-**Not built yet:** comparison between records (grouping name variants, conflict and
-dated-change flags, medications absent from the patient list; FR05, FR06, FR11),
-follow-up questions (FR08), the report service (FR09), and OCR.
+**Not built yet:** flagging medications absent from the patient list (FR06), follow-up
+questions (FR08), the report service (FR09), and OCR.
 
 ## Architecture
 
@@ -201,7 +201,7 @@ There are three different kinds of evidence. Keep them apart when reading result
 .venv\Scripts\python.exe -m unittest discover -v
 ```
 
-88 tests. They prove that *our code* behaves as designed. Model answers are replaced by
+92 tests. They prove that *our code* behaves as designed. Model answers are replaced by
 fakes, so **they say nothing about model accuracy**.
 
 | File | What it checks | Requirements |
@@ -211,6 +211,7 @@ fakes, so **they say nothing about model accuracy**.
 | `tests/test_intake.py` | TXT and PDF intake with pages; original bytes kept; safe filenames; unusable files recorded as `not_processed`; bad input stores nothing; patient separation; survives restart; unauthenticated access refused | FR01, FR10, NFR01, NFR02 |
 | `tests/test_ollama_extractor.py` | **Mocked model.** Request format; unknown values stay `null`; quote and page tracing; made-up quotes and values flagged; value outside the quote flagged; replayed injection answers flagged; normal clinical wording not flagged; Ollama down, timeout, model missing, and bad JSON give clear errors | FR02–FR04, NFR03, NFR07 |
 | `tests/test_extraction.py` | **Mocked model.** Entries saved as unreviewed with document, page, quote, and issues; run recorded with model and prompt version; second extraction refused and the model not called; database blocks a duplicate run; failure recorded and retry works; rule-based extractor still works; access and patient checks | FR02–FR04, NFR03, NFR10 |
+| `tests/test_comparison.py` | Capitalization variants grouped with both spellings kept; different doses give one conflict with both values and sources; same dose (ignoring spaces) gives none; both roles can see it, logged-out access refused | FR05, FR11, NFR02 |
 | `tests/test_review.py` | Only the psychiatrist can accept or reject; corrections keep original values; only accepted entries are in the finalized list; no double review; flagged entries need acknowledgement; a complete import → extract → review → finalized list flow | FR07, NFR04, NFR08, NFR09 |
 
 ### 2. Real-model spot checks (by hand, prompt v1, 2026-12-01)
@@ -283,6 +284,11 @@ File upload through a real browser was not automated.
 - An entry can't be changed after it is accepted or rejected, and there is no "unresolved"
   review status yet (NFR04 lists it).
 - The rule-based extractor only understands `Label: value` lines.
+- Comparison: short abbreviations such as `EXM` are too different from `ExampleMed` to be
+  flagged as a possible match, so they stay separate without a flag. Any wording
+  difference other than spaces and capitalization counts as a conflict, so `20 mg` vs
+  `20 mg tablet` is flagged. Possible dated changes (S3) are shown by document date but
+  not labeled as changes.
 - No OCR; only UTF-8 text and text-based PDFs. Uploads are limited to 10 MB.
 - Two demo roles, with no account management, rate limiting, or lockout. Data is not
   encrypted.
@@ -293,11 +299,11 @@ File upload through a real browser was not automated.
 
 | Date | Tool | What it did | What I checked |
 |---|---|---|---|
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Read the Assignment 2 report and Final Project brief. Proposed and wrote slice 1: `medrec/` package, `app.py`, password-hash script, tests, sample files, `.gitignore`, `.env.example`, and this README. | Ran the full test suite: 41 tests passed (4 existing + 37 new). Ran a one-off headless Streamlit AppTest: a wrong password is rejected, staff see the patients and upload form, the psychiatrist sees view-only. Removed a deprecated Streamlit argument found during review. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | After I shared my Assignment 2 diagrams, it pointed out that the code had only two source types while my workflow (step 5) compares three. It added *Practice's existing medication list*, a sample file, and a test. | Re-ran the suite: 42 tests passed. Re-ran the headless smoke check: passed. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | I reported a crash (`ImportError: DLL load failed ... Application Control policy` from pandas via `st.dataframe`). It replaced the table with expanders showing the same fields as plain text. Its earlier smoke test had missed the crash because it ran with no saved documents. | Reproduced the pandas failure. A headless AppTest with 3 saved documents as both roles had no exceptions and never imported pandas. 42 tests passed. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote `ollama_extractor.py` (Ollama chat API, JSON schema, validation, error handling), 17 mocked tests, and the Ollama settings. | 59 tests passed. Spot-checked the real model (section 2 of Evidence). Recorded the failed injection check instead of hiding it. |
-| 2026-12-02 | Claude Code (Claude Opus 5.5) | Connected extraction to the app and database (`medrec/extraction.py`, `medrec/review.py`, `medrec/evidence.py`, two new tables), added review and the finalized list to the UI, wrote prompt v2 and the injection checks, 29 more mocked tests, and the scenario evaluation (`evaluation/`). | 88 tests passed. Expected results were written before the real-model evaluation; results are recorded as they came out, including 3 failing cases. Ran the headless UI flow with the real model. Checked that the new tables are added safely to a copy of my existing database. |
+| 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote slice 1 (login, roles, document intake, storage, UI, tests) from my Assignment 2 design. | 41 tests passed and a headless UI check worked; I removed a deprecated Streamlit argument. |
+| 2026-12-01 | Claude Code (Claude Opus 5.5) | Added the practice's existing medication list as a third source type after I shared my workflow diagram. | 42 tests passed. |
+| 2026-12-01 | Claude Code (Claude Opus 5.5) | Replaced the pandas table that crashed on my machine (blocked DLL) with plain-text expanders. | I reproduced the crash, then confirmed the fix with saved documents as both roles. |
+| 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote the Ollama extractor with a JSON schema, validation, error handling, and mocked tests. | 59 tests passed; I spot-checked the real model and recorded the failed injection check. |
+| 2026-12-02 | Claude Code (Claude Opus 5.5) | Connected extraction to the database, added psychiatrist review, prompt v2, injection checks, and the evaluation. | 88 tests passed; I wrote expected results before the real-model run and kept the 3 failing cases. |
 
 Design decisions: only staff upload (FR01); unusable files are kept rather than rejected
 (FR10); passwords and session tokens are stored only as hashes; only the psychiatrist

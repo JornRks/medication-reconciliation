@@ -31,7 +31,8 @@ def list_entries(conn, token, patient_id, review_status=None):
     """Entries for one patient with their source document, oldest first."""
     auth.require_user(conn, token, intake.VIEW_ROLES)
     sql = """
-        SELECT e.*, d.original_filename, d.source, d.source_type, r.method, r.model, r.prompt_version
+        SELECT e.*, d.original_filename, d.source, d.source_type, d.document_date,
+               r.method, r.model, r.prompt_version
         FROM medication_entries e
         JOIN documents d ON d.document_id = e.document_id
         JOIN extraction_runs r ON r.run_id = e.run_id

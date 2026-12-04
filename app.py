@@ -8,7 +8,7 @@ Run with:  .venv\\Scripts\\python.exe -m streamlit run app.py
 
 import streamlit as st
 
-from medrec import auth, db, extraction, intake, review
+from medrec import auth, comparison, db, extraction, intake, review
 from medrec.config import ConfigError, load_settings
 from ollama_extractor import ExtractionError
 
@@ -247,6 +247,36 @@ def render_review_form(entry):
             st.error(str(error))
 
 
+def render_comparison_section():
+    groups = comparison.compare_entries(conn, token, patient_id)
+    flagged = sum(1 for group in groups if group["conflicts"] or group["possible_matches"])
+    st.subheader(f"Comparison across records ({flagged} flagged)")
+    st.caption(
+        "Unreviewed and accepted entries grouped by name (ignoring capitalization, spaces, and "
+        "hyphens). Rejected entries are left out. Differences are shown, never resolved: the "
+        "psychiatrist decides which value is correct (FR05, FR11)."
+    )
+    if not groups:
+        st.write("No entries to compare yet.")
+    for group in groups:
+        with st.container(border=True):
+            st.markdown(f"**{' / '.join(group['names'])}**")
+            for conflict in group["conflicts"]:
+                st.warning(f"{conflict['field'].capitalize()} differs {conflict['where']}.")
+            for other in group["possible_matches"]:
+                st.info(f"Possible match with {other}. Not merged: the psychiatrist must confirm.")
+            st.text(
+                "\n".join(
+                    f"{row['document_date'] or 'date not provided'}  {row['document_id']} "
+                    f"({intake.SOURCE_TYPES[row['source_type']]}), page {row['page_number'] or 'unknown'}"
+                    f" [{row['review_status']}]\n"
+                    f"    {row['name']}: dose {value_text(row['dose'])}, "
+                    f"frequency {value_text(row['frequency'])}, status {value_text(row['status'])}"
+                    for row in group["entries"]
+                )
+            )
+
+
 def render_review_section():
     entries = review.list_entries(conn, token, patient_id)
     unreviewed = [e for e in entries if e["review_status"] == "unreviewed"]
@@ -269,6 +299,8 @@ def render_review_section():
                 )
             if user.role in review.REVIEW_ROLES:
                 render_review_form(entry)
+
+    render_comparison_section()
 
     st.subheader("Finalized medication list")
     st.caption(
