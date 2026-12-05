@@ -392,8 +392,6 @@ else:
                         f"Status:           {status_text(document)}",
                         f"Pages:            {document['page_count']}",
                         f"Reason / note:    {document['status_reason'] or '-'}",
-                        f"Size:             {document['file_size_bytes']} bytes",
-                        f"SHA-256:          {document['sha256']}",
                     ]
                 )
             )

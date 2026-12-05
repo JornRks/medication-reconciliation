@@ -211,7 +211,7 @@ fakes, so **they say nothing about model accuracy**.
 
 | File | What it checks | Requirements |
 |---|---|---|
-| `test_extractor.py` | Original rule-based extractor (4 tests, unchanged) | FR02, FR04 |
+| `tests/test_extractor.py` | Original rule-based extractor (4 tests, unchanged) | FR02, FR04 |
 | `tests/test_auth.py` | Password hashing; wrong, unknown, forged, expired, and logged-out sessions refused; roles; config rejects missing or placeholder credentials | NFR02 |
 | `tests/test_intake.py` | TXT and PDF intake with pages; original bytes kept; safe filenames; unusable files recorded as `not_processed`; bad input stores nothing; patient separation; survives restart; unauthenticated access refused | FR01, FR10, NFR01, NFR02 |
 | `tests/test_ollama_extractor.py` | **Mocked model.** Request format; unknown values stay `null`; quote and page tracing; made-up quotes and values flagged; value outside the quote flagged; replayed injection answers flagged; normal clinical wording not flagged; Ollama down, timeout, model missing, and bad JSON give clear errors | FR02–FR04, NFR03, NFR07 |

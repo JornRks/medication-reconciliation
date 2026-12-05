@@ -11,7 +11,7 @@ import unittest
 import requests
 
 from medrec import auth, extraction, intake, review
-from medrec.synthetic_pdf import build_text_pdf
+from tests.synthetic_pdf import build_text_pdf
 from ollama_extractor import ExtractionError
 from tests.helpers import TempAppTestCase
 

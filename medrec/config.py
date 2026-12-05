@@ -63,12 +63,8 @@ def load_settings(environ=None):
     if problems:
         raise ConfigError("; ".join(problems))
 
-    data_dir = Path(environ.get("MEDREC_DATA_DIR") or PROJECT_ROOT / "instance")
-    if not data_dir.is_absolute():
-        data_dir = PROJECT_ROOT / data_dir
-
     return Settings(
-        data_dir=data_dir,
+        data_dir=PROJECT_ROOT / "instance",
         accounts=accounts,
         ollama_model=environ.get("MEDREC_OLLAMA_MODEL") or Settings.ollama_model,
         ollama_url=environ.get("MEDREC_OLLAMA_URL") or Settings.ollama_url,

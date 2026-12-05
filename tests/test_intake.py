@@ -6,7 +6,7 @@ Requirements covered: FR01, FR10, NFR01 (synthetic data), NFR02.
 import unittest
 
 from medrec import auth, intake
-from medrec.synthetic_pdf import build_text_pdf
+from tests.synthetic_pdf import build_text_pdf
 from tests.helpers import STAFF, STAFF_PASSWORD, TempAppTestCase
 
 PATIENT_LIST = (

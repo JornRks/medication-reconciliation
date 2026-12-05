@@ -16,8 +16,6 @@ CREATE TABLE IF NOT EXISTS documents (
     original_filename  TEXT NOT NULL,   -- shown to users only, never used as a path
     stored_filename    TEXT NOT NULL UNIQUE,
     file_type          TEXT NOT NULL CHECK (file_type IN ('text', 'pdf', 'unsupported')),
-    file_size_bytes    INTEGER NOT NULL,
-    sha256             TEXT NOT NULL,
     source             TEXT NOT NULL,
     source_type        TEXT NOT NULL
                        CHECK (source_type IN ('patient_provided_list', 'outside_record',

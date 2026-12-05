@@ -4,7 +4,6 @@ Every public function takes a session token and checks it with
 auth.require_user before touching patient data.
 """
 
-import hashlib
 import io
 import logging
 import uuid
@@ -206,10 +205,10 @@ def submit_document(
                 """
                 INSERT INTO documents (
                     document_id, patient_id, original_filename, stored_filename,
-                    file_type, file_size_bytes, sha256, source, source_type,
+                    file_type, source, source_type,
                     submitted_at, submitted_by, document_date, processing_status,
                     status_reason, replacement_needed, page_count
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     document_id,
@@ -217,8 +216,6 @@ def submit_document(
                     _display_filename(original_filename),
                     stored_filename,
                     result.file_type,
-                    len(data),
-                    hashlib.sha256(data).hexdigest(),
                     source,
                     source_type,
                     datetime.now(timezone.utc).isoformat(timespec="seconds"),
