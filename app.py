@@ -14,11 +14,7 @@ from ollama_extractor import ExtractionError
 
 st.set_page_config(page_title="Medication Reconciliation Prototype", layout="wide")
 st.title("Medication Reconciliation Prototype")
-st.caption(
-    "CEN4010 student prototype. Synthetic data only. Not for clinical use. "
-    "Extracted entries are unverified until a psychiatrist reviews them. "
-    "No comparison between records or reports yet."
-)
+st.caption("Student prototype. Synthetic data only. Not for clinical use.")
 
 try:
     settings = load_settings()
@@ -133,7 +129,7 @@ if user.role in intake.UPLOAD_ROLES:
                         f"{document['status_reason']} {document['notice']}"
                     )
 else:
-    st.info("Only staff accounts can submit documents (FR01). You can view saved documents below.")
+    st.info("Only staff accounts can submit documents.")
 
 
 # ---------- Extraction (one panel per readable document) ----------
@@ -251,11 +247,7 @@ def render_comparison_section():
     groups = comparison.compare_entries(conn, token, patient_id)
     flagged = sum(1 for group in groups if group["conflicts"] or group["possible_matches"])
     st.subheader(f"Comparison across records ({flagged} flagged)")
-    st.caption(
-        "Unreviewed and accepted entries grouped by name (ignoring capitalization, spaces, and "
-        "hyphens). Rejected entries are left out. Differences are shown, never resolved: the "
-        "psychiatrist decides which value is correct (FR05, FR11)."
-    )
+    st.caption("Entries with the same name are grouped. The psychiatrist decides which value is correct.")
     if not groups:
         st.write("No entries to compare yet.")
     for group in groups:
@@ -287,7 +279,7 @@ def render_review_section():
     if not unreviewed:
         st.write("No entries waiting for review.")
     elif user.role not in review.REVIEW_ROLES:
-        st.info("Only the psychiatrist can accept or reject entries (FR07, NFR08).")
+        st.info("Only the psychiatrist can accept or reject entries.")
     for entry in unreviewed:
         with st.container(border=True):
             st.markdown(f"**{entry['entry_id']}** - unreviewed")
@@ -303,10 +295,7 @@ def render_review_section():
     render_comparison_section()
 
     st.subheader("Finalized medication list")
-    st.caption(
-        "Only entries a psychiatrist explicitly accepted. This is a reviewed record of what the "
-        "sources say, not a prescription or treatment recommendation."
-    )
+    st.caption("Entries the psychiatrist accepted. Not a prescription.")
     if not accepted:
         st.write("No accepted entries yet.")
     for entry in accepted:
