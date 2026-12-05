@@ -1,4 +1,4 @@
-"""Comparison across records (FR11, FR05).
+"""Comparison across records (FR11, FR05) and the absence check (FR06).
 
 Groups a patient's medication entries by name and flags values that differ.
 This only reads entries. It never changes a review status, and it never
@@ -14,6 +14,11 @@ Design decisions (see README):
   corrected values; unreviewed entries use the extracted values.
 - Dose, frequency, and status are compared ignoring spaces and
   capitalization. A missing value is not a conflict.
+- FR06: a medication from an outside record that is not on the patient's
+  own list is flagged for clarification. The practice's existing list is not
+  checked. Without an extracted patient-provided list nothing is flagged,
+  because every medication would look absent. A similar name on the patient
+  list does not remove the flag; it is mentioned so the psychiatrist can decide.
 """
 
 import difflib
@@ -95,10 +100,53 @@ def compare_entries(conn, token, patient_id):
 
     for group in groups:
         group["possible_matches"] = [
-            " / ".join(other["names"])
-            for other in groups
-            if other is not group
-            and difflib.SequenceMatcher(None, group["key"], other["key"]).ratio()
-            >= POSSIBLE_MATCH_THRESHOLD
+            " / ".join(other["names"]) for other in groups if _similar(group, other)
         ]
     return groups
+
+
+def _similar(group, other):
+    return (
+        other is not group
+        and difflib.SequenceMatcher(None, group["key"], other["key"]).ratio()
+        >= POSSIBLE_MATCH_THRESHOLD
+    )
+
+
+def _has_source(group, source_type):
+    return any(row["source_type"] == source_type for row in group["entries"])
+
+
+def absent_from_patient_list(conn, token, patient_id):
+    """FR06: medications in outside records that are not on the patient's list.
+
+    Returns {"patient_list_extracted": bool, "flags": [...]}. Each flag has the
+    medication "names", the outside "entries" it comes from, and any similar
+    names that are on the patient list ("possible_matches_on_list").
+    """
+    groups = compare_entries(conn, token, patient_id)  # checks login and role
+    patient_list_extracted = conn.execute(
+        """
+        SELECT 1 FROM extraction_runs r JOIN documents d ON d.document_id = r.document_id
+        WHERE r.patient_id = ? AND r.status = 'succeeded'
+          AND d.source_type = 'patient_provided_list'
+        """,
+        (patient_id,),
+    ).fetchone() is not None
+    if not patient_list_extracted:
+        return {"patient_list_extracted": False, "flags": []}
+
+    on_list = [g for g in groups if _has_source(g, "patient_provided_list")]
+    flags = []
+    for group in groups:
+        if _has_source(group, "outside_record") and group not in on_list:
+            flags.append(
+                {
+                    "names": group["names"],
+                    "entries": [r for r in group["entries"] if r["source_type"] == "outside_record"],
+                    "possible_matches_on_list": [
+                        " / ".join(other["names"]) for other in on_list if _similar(group, other)
+                    ],
+                }
+            )
+    return {"patient_list_extracted": True, "flags": flags}

@@ -267,6 +267,28 @@ def render_comparison_section():
                     for row in group["entries"]
                 )
             )
+    render_absence_section()
+
+
+def render_absence_section():
+    result = comparison.absent_from_patient_list(conn, token, patient_id)
+    st.markdown(f"**Not on the patient's list ({len(result['flags'])} flagged)**")
+    if not result["patient_list_extracted"]:
+        st.write("No patient-provided list has been uploaded and extracted, so this can't be checked yet.")
+        return
+    if not result["flags"]:
+        st.write("Every medication in the outside records is also on the patient's list.")
+    for flag in result["flags"]:
+        sources = ", ".join(
+            f"{row['document_id']} page {row['page_number'] or 'unknown'}" for row in flag["entries"]
+        )
+        message = (
+            f"{' / '.join(flag['names'])} is in an outside record ({sources}) but not on the "
+            "patient's list. Needs clarification. This does not mean the patient takes it."
+        )
+        if flag["possible_matches_on_list"]:
+            message += f" Possible match on the patient's list: {', '.join(flag['possible_matches_on_list'])}."
+        st.warning(message)
 
 
 def render_review_section():
@@ -347,12 +369,19 @@ else:
     # Plain expanders and text instead of st.dataframe: st.dataframe needs
     # pandas, whose DLLs are blocked by Windows Application Control on the
     # development machine. st.text also shows uploaded names literally.
+    # The stored status stays awaiting_extraction; a successful run means it was extracted.
+    extracted_ids = {
+        run["document_id"]
+        for run in extraction.list_runs(conn, token, patient_id)
+        if run["status"] == "succeeded"
+    }
+
+    def status_text(document):
+        return "extracted" if document["document_id"] in extracted_ids else document["processing_status"]
+
     st.caption(f"{len(documents)} document(s), newest first. Expand a document for details.")
     for summary in documents:
-        label = (
-            f"{summary['document_id']} - {summary['original_filename']} "
-            f"[{summary['processing_status']}]"
-        )
+        label = f"{summary['document_id']} - {summary['original_filename']} [{status_text(summary)}]"
         with st.expander(label):
             document = intake.get_document(conn, token, summary["document_id"], patient_id)
             st.text(
@@ -365,7 +394,7 @@ else:
                         f"Submitted (UTC):  {document['submitted_at']}",
                         f"Submitted by:     {document['submitted_by']}",
                         f"Document date:    {document['document_date'] or 'not provided'}",
-                        f"Status:           {document['processing_status']}",
+                        f"Status:           {status_text(document)}",
                         f"Pages:            {document['page_count']}",
                         f"Reason / note:    {document['status_reason'] or '-'}",
                         f"Size:             {document['file_size_bytes']} bytes",

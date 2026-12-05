@@ -1,4 +1,4 @@
-"""Comparison across records (FR05, FR11).
+"""Comparison across records (FR05, FR11) and the absence check (FR06).
 
 Uses the real rule-based extractor, so no model is involved.
 """
@@ -15,11 +15,11 @@ class ComparisonTestCase(TempAppTestCase):
         self.staff = self.staff_token()
         self.psychiatrist = self.psychiatrist_token()
 
-    def add_record(self, text, document_date=None):
+    def add_record(self, text, document_date=None, source_type="outside_record"):
         document_id = intake.submit_document(
             self.conn, self.staff, self.storage_dir, patient_id="DEMO-001",
             original_filename="record.txt", data=text.encode(), source="Synthetic record",
-            source_type="outside_record", document_date=document_date,
+            source_type=source_type, document_date=document_date,
         )["document_id"]
         extraction.run_extraction(self.conn, self.staff, document_id, "DEMO-001", method="rule_based")
         return document_id
@@ -64,6 +64,25 @@ class TestComparison(ComparisonTestCase):
         auth.logout(self.conn, self.staff)
         with self.assertRaises(auth.AuthError):
             comparison.compare_entries(self.conn, self.staff, "DEMO-001")
+
+
+class TestAbsentFromPatientList(ComparisonTestCase):
+    def test_medication_only_in_outside_record_is_flagged_with_its_source(self):
+        # Scenario S5: DemoCalm is in the outside record but not on the patient's list.
+        self.add_record("Medication: ExampleMed\nDose: 10 mg\n", source_type="patient_provided_list")
+        outside = self.add_record("Medication: ExampleMed\nDose: 10 mg\n\nMedication: DemoCalm\nDose: 5 mg\n")
+
+        result = comparison.absent_from_patient_list(self.conn, self.staff, "DEMO-001")
+        [flag] = result["flags"]
+        self.assertEqual(flag["names"], ["DemoCalm"])
+        self.assertEqual([row["document_id"] for row in flag["entries"]], [outside])
+
+    def test_nothing_is_flagged_without_a_patient_list(self):
+        self.add_record("Medication: DemoCalm\nDose: 5 mg\n")
+
+        result = comparison.absent_from_patient_list(self.conn, self.staff, "DEMO-001")
+        self.assertFalse(result["patient_list_extracted"])
+        self.assertEqual(result["flags"], [])
 
 
 if __name__ == "__main__":
