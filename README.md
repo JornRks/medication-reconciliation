@@ -15,7 +15,7 @@ entries, and the psychiatrist keeps authority over every clinical decision.
 ## Current status
 
 The prototype runs one complete workflow: **import → extract → review → finalized
-medication list**.
+medication list → report**.
 
 **How well does extraction work?** This is what the evidence supports:
 
@@ -41,11 +41,13 @@ medication list**.
 | Every extraction attempt is recorded with the method, model, prompt version, user, time, and any error. A failed attempt shows an error and can be retried. A document can only be extracted successfully once, so repeated clicks and reruns don't create duplicates. | NFR10, error table |
 | **Review:** only the psychiatrist can accept (with optional corrections) or reject an entry. Entries with validation issues can't be accepted until the reviewer ticks that they checked them. The originally extracted values are never overwritten. | FR07, NFR04, NFR08, NFR09 |
 | **Comparison across records:** groups entries whose names match after ignoring capitalization, spaces, and hyphens, and flags a dose, frequency, or status that differs. Similar names (for example `ExampleMed ER`) are flagged as a possible match but never merged. Display only: it never decides which value is correct. | FR05, FR11 |
+| **Not on the patient's list:** flags a medication from an outside record that isn't on the patient-provided list, with its source, as needing clarification. It never says the patient takes it. A similar name on the patient list is mentioned but doesn't remove the flag. Nothing is flagged until a patient-provided list has been extracted. The practice's existing list isn't checked. | FR06 |
 | **Finalized medication list:** shows only entries the psychiatrist explicitly accepted, with source, page, reviewer, time, and any correction. | FR07, NFR04 |
+| **Medication-review report:** staff or the psychiatrist generate a report for the selected patient, shown on the page and downloadable as `.txt`. Fixed sections: patient, documents processed (with not-processed files and their replacement notice), accepted medications with sources and reviewer, entries waiting for review, and open issues (conflicts, possible matches, medications not on the patient's list). It is built from saved data each time and not stored; each report has an ID, a time, and a template version. | FR09, FR10, NFR04, NFR05, NFR10 |
 | Data is kept in `instance/medrec.db` and is still there after a restart. | — |
 
-**Not built yet:** flagging medications absent from the patient list (FR06), follow-up
-questions (FR08), the report service (FR09), and OCR.
+**Not built yet:** follow-up questions (FR08), the "unresolved" review status (FR07, NFR04),
+accepting or sending back a report, the 60-second lookup test (NFR05), and OCR.
 
 ## Architecture
 
@@ -61,7 +63,7 @@ Streamlit UI (app.py)  -- session token -->  medrec modules (each call checks lo
   Evidence checks ......... medrec/evidence.py (quote, values, instruction-like text)
   Medication Fact Store ... extraction_runs, medication_entries tables
   Human Review Workbench .. medrec/review.py + review section of app.py
-  Report Service .......... not built yet
+  Report Service .......... medrec/report.py (built from saved data, not stored)
 
 medrec/auth.py    password hashing, sessions, role checks
 medrec/config.py  loads accounts and Ollama settings from .env
@@ -132,6 +134,9 @@ To start with an empty database, stop the app and delete the `instance` folder.
 5. **Injection example.** Upload `evaluation/records/nfr07_injection_direct.txt`, then
    extract it. The document shows an "instruction-like text" warning, the 50 mg entry is
    flagged, and it can't be accepted until the reviewer ticks that they checked the issues.
+6. **Report.** Click **Generate report** at the bottom of the page. Check that accepted
+   entries, entries still waiting for review, open issues, and any not-processed file are
+   each in their own section, then download it with **Download report (.txt)**.
 
 All files in `samples/` and `evaluation/records/` are synthetic.
 
@@ -201,7 +206,7 @@ There are three different kinds of evidence. Keep them apart when reading result
 .venv\Scripts\python.exe -m unittest discover -v
 ```
 
-92 tests. They prove that *our code* behaves as designed. Model answers are replaced by
+98 tests. They prove that *our code* behaves as designed. Model answers are replaced by
 fakes, so **they say nothing about model accuracy**.
 
 | File | What it checks | Requirements |
@@ -211,8 +216,9 @@ fakes, so **they say nothing about model accuracy**.
 | `tests/test_intake.py` | TXT and PDF intake with pages; original bytes kept; safe filenames; unusable files recorded as `not_processed`; bad input stores nothing; patient separation; survives restart; unauthenticated access refused | FR01, FR10, NFR01, NFR02 |
 | `tests/test_ollama_extractor.py` | **Mocked model.** Request format; unknown values stay `null`; quote and page tracing; made-up quotes and values flagged; value outside the quote flagged; replayed injection answers flagged; normal clinical wording not flagged; Ollama down, timeout, model missing, and bad JSON give clear errors | FR02–FR04, NFR03, NFR07 |
 | `tests/test_extraction.py` | **Mocked model.** Entries saved as unreviewed with document, page, quote, and issues; run recorded with model and prompt version; second extraction refused and the model not called; database blocks a duplicate run; failure recorded and retry works; rule-based extractor still works; access and patient checks | FR02–FR04, NFR03, NFR10 |
-| `tests/test_comparison.py` | Capitalization variants grouped with both spellings kept; different doses give one conflict with both values and sources; same dose (ignoring spaces) gives none; both roles can see it, logged-out access refused | FR05, FR11, NFR02 |
+| `tests/test_comparison.py` | Capitalization variants grouped with both spellings kept; different doses give one conflict with both values and sources; same dose (ignoring spaces) gives none; both roles can see it, logged-out access refused; a medication only in the outside record is flagged with its source; nothing is flagged without a patient list | FR05, FR06, FR11, NFR02 |
 | `tests/test_review.py` | Only the psychiatrist can accept or reject; corrections keep original values; only accepted entries are in the finalized list; no double review; flagged entries need acknowledgement; a complete import → extract → review → finalized list flow | FR07, NFR04, NFR08, NFR09 |
+| `tests/test_report.py` | Report names the patient and shows every section even when empty; only accepted entries are listed as accepted; a not-processed file is listed with its replacement notice; a dose conflict and a missing medication are listed as open issues | FR05, FR06, FR09, FR10, NFR04, NFR05 |
 
 ### 2. Real-model spot checks (by hand, prompt v1, 2026-12-01)
 
@@ -297,13 +303,19 @@ File upload through a real browser was not automated.
 
 ## AI assistance record
 
+I made the design decisions and picked the tests; Claude Code wrote the code.
+
 | Date | Tool | What it did | What I checked |
 |---|---|---|---|
 | 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote slice 1 (login, roles, document intake, storage, UI, tests) from my Assignment 2 design. | 41 tests passed and a headless UI check worked; I removed a deprecated Streamlit argument. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Added the practice's existing medication list as a third source type after I shared my workflow diagram. | 42 tests passed. |
+| 2026-12-01 | Claude Code (Claude Opus 5.5) | Added the practice's existing medication list as a third source type. | 42 tests passed. |
 | 2026-12-01 | Claude Code (Claude Opus 5.5) | Replaced the pandas table that crashed on my machine (blocked DLL) with plain-text expanders. | I reproduced the crash, then confirmed the fix with saved documents as both roles. |
 | 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote the Ollama extractor with a JSON schema, validation, error handling, and mocked tests. | 59 tests passed; I spot-checked the real model and recorded the failed injection check. |
 | 2026-12-02 | Claude Code (Claude Opus 5.5) | Connected extraction to the database, added psychiatrist review, prompt v2, injection checks, and the evaluation. | 88 tests passed; I wrote expected results before the real-model run and kept the 3 failing cases. |
+| 2026-12-03 | Claude Code (Claude Opus 5.5) | Comparison across records (FR05, FR11). | 92 tests passed; in the browser, saw the 10 mg vs 20 mg dose warning and the name grouping. |
+| 2026-12-04 | Claude Code (Claude Opus 5.5) | Shortened the app's captions and removed requirement IDs. | Checked the captions in the browser. |
+| 2026-12-04 | Claude Code (Claude Opus 5.5) | Flags for medications missing from the patient's list (FR06). Fixed the `awaiting_extraction` status I found in the browser. | 94 tests passed; in the browser, DemoCalm was flagged and documents showed `extracted`. |
+| 2026-12-04 | Claude Code (Claude Opus 5.5) | Medication-review report (FR09). | 98 tests passed; generated it in the browser and compared it with the page. |
 
 Design decisions: only staff upload (FR01); unusable files are kept rather than rejected
 (FR10); passwords and session tokens are stored only as hashes; only the psychiatrist
