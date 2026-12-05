@@ -205,3 +205,12 @@ def list_runs(conn, token, patient_id, document_id=None):
         params.append(document_id)
     rows = conn.execute(sql + " ORDER BY started_at DESC, rowid DESC", params).fetchall()
     return [_run_dict(row) for row in rows]
+
+
+def extracted_document_ids(conn, token, patient_id):
+    """IDs of a patient's documents with a successful extraction.
+
+    The stored processing_status stays awaiting_extraction; this is how the
+    UI and the report tell that a document was extracted.
+    """
+    return {run["document_id"] for run in list_runs(conn, token, patient_id) if run["status"] == "succeeded"}

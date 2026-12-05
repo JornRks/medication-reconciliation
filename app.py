@@ -1,6 +1,6 @@
-"""Streamlit UI: login, patient selection, document intake, extraction, review.
+"""Streamlit UI: login, patient selection, document intake, extraction, review, report.
 
-Workflow: import -> extract -> review -> finalized medication list.
+Workflow: import -> extract -> review -> finalized medication list -> report.
 The UI only holds a session token. Every data operation goes through the
 medrec modules, which re-check the token and role on each call.
 Run with:  .venv\\Scripts\\python.exe -m streamlit run app.py
@@ -8,7 +8,7 @@ Run with:  .venv\\Scripts\\python.exe -m streamlit run app.py
 
 import streamlit as st
 
-from medrec import auth, comparison, db, extraction, intake, review
+from medrec import auth, comparison, db, extraction, intake, report, review
 from medrec.config import ConfigError, load_settings
 from ollama_extractor import ExtractionError
 
@@ -369,12 +369,7 @@ else:
     # Plain expanders and text instead of st.dataframe: st.dataframe needs
     # pandas, whose DLLs are blocked by Windows Application Control on the
     # development machine. st.text also shows uploaded names literally.
-    # The stored status stays awaiting_extraction; a successful run means it was extracted.
-    extracted_ids = {
-        run["document_id"]
-        for run in extraction.list_runs(conn, token, patient_id)
-        if run["status"] == "succeeded"
-    }
+    extracted_ids = extraction.extracted_document_ids(conn, token, patient_id)
 
     def status_text(document):
         return "extracted" if document["document_id"] in extracted_ids else document["processing_status"]
@@ -420,3 +415,18 @@ else:
 
 # ---------- Review and finalized list ----------
 render_review_section()
+
+# ---------- Report ----------
+st.subheader("Medication-review report")
+if st.button("Generate report", key="generate-report"):
+    st.session_state["report"] = (patient_id, report.generate_report(conn, token, patient_id))
+report_patient, shown = st.session_state.get("report", (None, None))
+if shown and report_patient == patient_id:
+    st.caption("Built from the saved data at the time shown. Generate again after changes.")
+    st.text(shown["text"])
+    st.download_button(
+        "Download report (.txt)",
+        data=shown["text"],
+        file_name=f"{shown['report_id']}_{patient_id}.txt",
+        key="download-report",
+    )
