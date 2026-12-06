@@ -1,0 +1,695 @@
+{
+  "requirement": "NFR06",
+  "run_at": "2026-12-06T00:06:59+00:00",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-extract-v2",
+  "machine": "Windows-11-10.0.26300-SP0",
+  "target_seconds": 60,
+  "trials_within_target": 10,
+  "min_seconds": 15.18,
+  "max_seconds": 15.25,
+  "mean_seconds": 15.22,
+  "measured": "upload, extraction of all documents, and comparison; not Streamlit drawing",
+  "trials": [
+    {
+      "total_seconds": 15.25,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.28,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.64,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.68,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 1
+    },
+    {
+      "total_seconds": 15.21,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.27,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.61,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.68,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 2
+    },
+    {
+      "total_seconds": 15.23,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.64,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 3
+    },
+    {
+      "total_seconds": 15.22,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.68,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 4
+    },
+    {
+      "total_seconds": 15.21,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.63,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 5
+    },
+    {
+      "total_seconds": 15.21,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.63,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 6
+    },
+    {
+      "total_seconds": 15.18,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.61,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.61,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 7
+    },
+    {
+      "total_seconds": 15.21,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.27,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 8
+    },
+    {
+      "total_seconds": 15.24,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.62,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.64,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.68,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 9
+    },
+    {
+      "total_seconds": 15.21,
+      "within_target": true,
+      "pages": 15,
+      "documents": [
+        {
+          "file": "nfr06_patient_list.pdf",
+          "pages": 4,
+          "seconds": 4.26,
+          "expected": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "SampleTab",
+            "MockZolam"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_a.pdf",
+          "pages": 4,
+          "seconds": 3.61,
+          "expected": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "DemoCalm"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_outside_record_b.pdf",
+          "pages": 4,
+          "seconds": 3.63,
+          "expected": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "extracted": [
+            "TestaZine",
+            "SampleTab"
+          ],
+          "missing": []
+        },
+        {
+          "file": "nfr06_practice_list.pdf",
+          "pages": 3,
+          "seconds": 3.67,
+          "expected": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "extracted": [
+            "ExampleMed",
+            "MockZolam"
+          ],
+          "missing": []
+        }
+      ],
+      "flagged_groups": 3,
+      "absent_from_patient_list": 2,
+      "trial": 10
+    }
+  ]
+}
