@@ -170,27 +170,27 @@ showed up and that the report matched what was saved.
 ## AI assistance record
 
 I used the architecture and requirements I developed in Assignments 1 and 2 to plan and
-design the prototype, with Claude Code as my assistant. I used Claude to implement most of
-the code for the modules and to write the automated tests. I treated everything it
-produced as a suggestion: after each step I ran the tests, read through the code, and used
-the app myself before moving on.
+design the prototype, with Claude Code as my assistant. I implemented my design using code
+Claude suggested, and it also suggested the automated tests. I treated everything as a
+suggestion: after each step I ran the tests, read through the code, and used the app
+myself before moving on.
 
 | Date | What was built | How I used AI | What I checked |
 |---|---|---|---|
 | Nov 15 | First document intake prototype | None, I wrote it myself | Ran it on a sample record |
 | Nov 22 | Rule-based extraction and missing-field detection | None, I wrote it myself | Ran it on a sample record |
 | Nov 29 | First tests for the extractor | None, I wrote them myself | 4 tests passed |
-| Dec 1 | Login and roles (staff and psychiatrist accounts, password hashing, sessions) | Used Claude Code to implement it from my design | Ran the login tests and tried wrong passwords and logged-out access |
-| Dec 1 | Document intake and storage (upload, document IDs, page text, "not processed" files) | Used Claude Code to implement it from my design | Ran the intake tests and uploaded the sample files, including the scanned PDF |
-| Dec 1 | First app page, a third source type, and a fix for a pandas crash | Used Claude Code to implement the page and the fix; I asked for the third source type to match my workflow | 42 tests passed. I removed an outdated Streamlit setting, reproduced the crash, and checked the fix as both roles. |
-| Dec 1 | Local-model extractor with evidence checks | Used Claude Code to implement it | 59 tests passed. A real-model spot check worked, but the injection test failed, and I kept that result. |
-| Dec 1 | Saving extractions, psychiatrist review, prompt v2 and injection checks | Used Claude Code to implement it, including prompt v2 after the injection test failed | 88 tests passed |
-| Dec 1 | Scenario evaluation | Used Claude Code to implement the script; the expected results come from my Assignment 2 scenarios | Expected results were written before the run; 5 of 8 cases passed and I kept the failures |
-| Dec 3–4 | Comparison across records (FR05, FR11) | I chose each design option, then used Claude Code to implement it | 92 tests passed. Saw the 10 mg vs 20 mg warning in the app. |
-| Dec 4 | Absence flags (FR06), plus a status bug I found in the app | Used Claude Code to implement it and fix the bug I reported | 94 tests passed. DemoCalm was flagged in the app. |
-| Dec 4 | Medication-review report (FR09) | Used Claude Code to implement it | 98 tests passed. Compared the report with the page. |
-| Dec 4–5 | Removed redundant code and combined similar tests | Used Claude Code to make the changes | All 88 tests passed |
-| Dec 5 | NFR06 timing and NFR05 lookup tests | Used Claude Code to implement the timing script; I did the lookup test by hand | 10 of 10 trials under 60 s (average 15.22 s); found each entry in about 15 s |
+| Dec 1 | Login and roles (staff and psychiatrist accounts, password hashing, sessions) | Used Claude's suggested code to implement my design | Ran the login tests and tried wrong passwords and logged-out access |
+| Dec 1 | Document intake and storage (upload, document IDs, page text, "not processed" files) | Used Claude's suggested code to implement my design | Ran the intake tests and uploaded the sample files, including the scanned PDF |
+| Dec 1 | First app page, a third source type, and a fix for a pandas crash | Used Claude's suggested code for the page and the fix; I asked for the third source type to match my workflow | 42 tests passed. I removed an outdated Streamlit setting, reproduced the crash, and checked the fix as both roles. |
+| Dec 1 | Local-model extractor with evidence checks | Used Claude's suggested code to implement my design | 59 tests passed. A real-model spot check worked, but the injection test failed, and I kept that result. |
+| Dec 1 | Saving extractions, psychiatrist review, prompt v2 and injection checks | Used Claude's suggested code to implement my design, including prompt v2 after the injection test failed | 88 tests passed |
+| Dec 1 | Scenario evaluation | Used Claude's suggested code for the script; the expected results come from my Assignment 2 scenarios | Expected results were written before the run; 5 of 8 cases passed and I kept the failures |
+| Dec 3–4 | Comparison across records (FR05, FR11) | I chose each design option, then used Claude's suggested code to implement it | 92 tests passed. Saw the 10 mg vs 20 mg warning in the app. |
+| Dec 4 | Absence flags (FR06), plus a status bug I found in the app | Used Claude's suggested code to implement it and fix the bug I reported | 94 tests passed. DemoCalm was flagged in the app. |
+| Dec 4 | Medication-review report (FR09) | Used Claude's suggested code to implement my design | 98 tests passed. Compared the report with the page. |
+| Dec 4–5 | Removed redundant code and combined similar tests | Used Claude's suggested changes | All 88 tests passed |
+| Dec 5 | NFR06 timing and NFR05 lookup tests | Used Claude's suggested code for the timing script; I did the lookup test by hand | 10 of 10 trials under 60 s (average 15.22 s); found each entry in about 15 s |
 
 ## Data and privacy
 
