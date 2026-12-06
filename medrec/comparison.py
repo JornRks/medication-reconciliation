@@ -1,24 +1,14 @@
-"""Comparison across records (FR11, FR05) and the absence check (FR06).
+"""Compares a patient's medications across records and flags differences (FR05, FR11).
 
-Groups a patient's medication entries by name and flags values that differ.
-This only reads entries. It never changes a review status, and it never
-decides which value is correct; the psychiatrist does.
+Names count as the same if they only differ in capitalization, spaces, or
+hyphens. Similar names (like "ExampleMed ER") get flagged as a possible match
+but are never merged. Rejected entries are skipped, accepted entries use the
+psychiatrist's corrected values, and a missing value doesn't count as a
+conflict. This only reads data and never decides which value is right.
 
-Design decisions (see README):
-- Names match if they are equal after ignoring capitalization, spaces, and
-  hyphens. Anything else stays a separate group, so "ExampleMed ER" is never
-  merged with "ExampleMed".
-- Groups with similar names (difflib ratio >= 0.8) are flagged as a possible
-  match but not merged.
-- Rejected entries are left out. Accepted entries use the psychiatrist's
-  corrected values; unreviewed entries use the extracted values.
-- Dose, frequency, and status are compared ignoring spaces and
-  capitalization. A missing value is not a conflict.
-- FR06: a medication from an outside record that is not on the patient's
-  own list is flagged for clarification. The practice's existing list is not
-  checked. Without an extracted patient-provided list nothing is flagged,
-  because every medication would look absent. A similar name on the patient
-  list does not remove the flag; it is mentioned so the psychiatrist can decide.
+absent_from_patient_list() flags medications from outside records that aren't
+on the patient's own list (FR06). It waits until a patient list has been
+extracted, otherwise every medication would look missing.
 """
 
 import difflib
@@ -87,7 +77,7 @@ def compare_entries(conn, token, patient_id):
 
     groups = []
     for key, members in sorted(by_name.items()):
-        # Undated documents go last; the order never decides which value is current.
+        # documents without a date go last (the order doesn't mean newer is correct)
         members.sort(key=lambda row: (row["document_date"] is None, row["document_date"] or ""))
         groups.append(
             {

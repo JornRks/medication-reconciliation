@@ -1,17 +1,11 @@
-"""Medication extraction with a local model served by Ollama.
+"""Extracts medications from a document with a local model (qwen3:8b through Ollama).
 
-Works alongside the rule-based extractor.py and returns entries with the
-same fields (name, dose, frequency, reported_status, missing_fields,
-review_status), plus a supporting quote and page number for traceability.
+Returns the same fields as extractor.py, plus the quote and page number each
+entry came from. Missing or "unknown" values are left as None instead of
+being guessed, and medrec/evidence.py checks every entry before it's saved.
+Every entry starts as unreviewed.
 
-The model's answer is never trusted as-is:
-- missing or "unknown" values become None (never guessed),
-- medrec/evidence.py checks that the quote is in the document, that each
-  value is in the quote, and whether the evidence comes from text that looks
-  like an instruction (prompt injection); problems become validation_issues,
-- every entry starts as "unreviewed" and needs human review.
-
-Run on a synthetic file (PowerShell):
+To try it on a sample file:
     .venv\\Scripts\\python.exe ollama_extractor.py samples\\demo001_patient_list.txt
 """
 
@@ -27,8 +21,8 @@ from medrec.evidence import build_entry
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_MODEL = "qwen3:8b"
 REQUEST_TIMEOUT_SECONDS = 180  # the first request also loads the model into memory
-# v2: document text is described as evidence only; instruction-like text must
-# not be followed or used as evidence (after the failed injection check of v1).
+# v2 tells the model the document is only evidence and not to follow any
+# instructions in it. I changed this after v1 failed the injection test.
 PROMPT_VERSION = "ollama-extract-v2"
 
 FIELDS = ("name", "dose", "frequency", "status")
@@ -55,7 +49,7 @@ discontinued); use null if none is stated.
 contains the medication name and every value you report. Do not join separate passages.
 - Do not give medical advice or recommendations."""
 
-# JSON schema passed to Ollama's "format" option, so the reply must have this shape.
+# Ollama uses this schema so the reply always comes back in the same JSON shape.
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {

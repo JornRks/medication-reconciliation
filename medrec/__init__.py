@@ -1,5 +1,4 @@
-"""Medication reconciliation prototype (CEN4010 student project).
+"""Medication reconciliation prototype for my CEN4010 final project.
 
-Slice 1: authenticated roles, synthetic patient selection, document intake,
-and persistent SQLite storage. Synthetic data only; not for clinical use.
+Synthetic data only, not for clinical use.
 """

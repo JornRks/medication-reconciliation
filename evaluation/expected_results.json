@@ -1,5 +1,5 @@
 {
-  "written": "2026-12-01, before the first real-model run of these records. Not changed after seeing results.",
+  "written": "2026-12-01, before the first real-model run of these records.",
   "matching_rules": [
     "Entries are matched by medication name, ignoring case and extra spaces, unless exact_name is true.",
     "dose, frequency and status are compared ignoring case and extra spaces. null means the value must be unknown.",

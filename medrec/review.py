@@ -1,8 +1,8 @@
-"""Human Review step: the psychiatrist accepts (optionally corrected) or rejects entries.
+"""Psychiatrist review: accept an entry (with optional corrections) or reject it.
 
-Only accepted entries appear in the finalized medication list. Extracted
-values are kept unchanged; the reviewer's confirmed values are stored
-separately with the reviewer and time (FR07, NFR04, NFR08, NFR09).
+The extracted values are never changed. The psychiatrist's final values are
+saved next to them, along with who reviewed it and when. Only accepted
+entries show up in the finalized list.
 """
 
 import json

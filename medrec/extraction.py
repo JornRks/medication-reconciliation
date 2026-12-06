@@ -1,12 +1,8 @@
-"""AI Extraction step: run an extractor on a stored document and save the results.
+"""Runs an extractor on a saved document and stores the results.
 
-Two extractors are available:
-- "ollama":     the local model in ollama_extractor.py
-- "rule_based": the original extractor.py (reads "Medication:/Dose:/..." lines)
-
-Every attempt is recorded in extraction_runs, including failures. Entries are
-saved as unreviewed in medication_entries. A document can have only one
-successful extraction, so repeated clicks or reruns cannot create duplicates.
+"ollama" uses the local model (ollama_extractor.py) and "rule_based" uses my
+original extractor.py. Every attempt gets saved, even failed ones. A document
+can only be extracted successfully once, so clicking twice can't make duplicates.
 """
 
 import json
@@ -154,7 +150,7 @@ def run_extraction(
     try:
         _save_run(conn, run, status="succeeded", error=None, entries=entries)
     except sqlite3.IntegrityError:
-        # Another request finished first; the unique index kept us from duplicating it.
+        # another request already saved this one, and the unique index blocked a duplicate
         raise AlreadyExtracted("This document has already been extracted.") from None
     return successful_run(conn, document_id)
 

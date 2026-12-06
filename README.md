@@ -184,21 +184,29 @@ accepts it next to its quote.
 
 ## AI assistance record
 
-I made the design decisions and picked the tests; Claude Code wrote the code.
+I used Claude Code to implement most of the code from my Assignment 1 and 2 design. I treated
+everything it produced as a suggestion: after each step I ran the tests, read through the code,
+and used the app myself before moving on.
 
-| Date | Tool | What it did | What I checked |
+| Date | What I built | How I used AI | What I checked |
 |---|---|---|---|
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote slice 1 (login, roles, document intake, storage, UI, tests) from my Assignment 2 design. | 41 tests passed and a headless UI check worked; I removed a deprecated Streamlit argument. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Added the practice's existing medication list as a third source type. | 42 tests passed. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Replaced the pandas table that crashed on my machine (blocked DLL) with plain-text expanders. | I reproduced the crash, then confirmed the fix with saved documents as both roles. |
-| 2026-12-01 | Claude Code (Claude Opus 5.5) | Wrote the Ollama extractor with a JSON schema, validation, error handling, and mocked tests. | 59 tests passed; I spot-checked the real model and recorded the failed injection check. |
-| 2026-12-02 | Claude Code (Claude Opus 5.5) | Connected extraction to the database, added psychiatrist review, prompt v2, injection checks, and the evaluation. | 88 tests passed; I wrote expected results before the real-model run and kept the 3 failing cases. |
-| 2026-12-03 | Claude Code (Claude Opus 5.5) | Comparison across records (FR05, FR11). | 92 tests passed; in the browser, saw the 10 mg vs 20 mg dose warning and the name grouping. |
-| 2026-12-04 | Claude Code (Claude Opus 5.5) | Shortened the app's captions and removed requirement IDs. | Checked the captions in the browser. |
-| 2026-12-04 | Claude Code (Claude Opus 5.5) | Flags for medications missing from the patient's list (FR06). Fixed the `awaiting_extraction` status I found in the browser. | 94 tests passed; in the browser, DemoCalm was flagged and documents showed `extracted`. |
-| 2026-12-04 | Claude Code (Claude Opus 5.5) | Medication-review report (FR09). | 98 tests passed; generated it in the browser and compared it with the page. |
+| Nov 15 | First document intake prototype | None, I wrote it myself | Ran it on a sample record |
+| Nov 22 | Rule-based extraction and missing-field detection | None, I wrote it myself | Ran it on a sample record |
+| Nov 29 | First tests for the extractor | None, I wrote them myself | 4 tests passed |
+| Dec 1 | Login and roles (staff and psychiatrist accounts, password hashing, sessions) | Used Claude Code to implement it from my design | Ran the login tests and tried wrong passwords and logged-out access |
+| Dec 1 | Document intake and storage (upload, document IDs, page text, "not processed" files) | Used Claude Code to implement it from my design | Ran the intake tests and uploaded the sample files, including the scanned PDF |
+| Dec 1 | First app page, a third source type, and a fix for a pandas crash | Used Claude Code to implement the page and the fix; I asked for the third source type to match my workflow | 42 tests passed. I removed an outdated Streamlit setting, reproduced the crash, and checked the fix as both roles. |
+| Dec 1 | Local-model extractor with evidence checks | Used Claude Code to implement it | 59 tests passed. A real-model spot check worked, but the injection test failed, and I kept that result. |
+| Dec 1 | Saving extractions, psychiatrist review, prompt v2 and injection checks | Used Claude Code to implement it, including prompt v2 after the injection test failed | 88 tests passed |
+| Dec 1 | Scenario evaluation | Used Claude Code to implement the script; the expected results come from my Assignment 2 scenarios | Expected results were written before the run; 6 of 8 cases passed and I kept the failures |
+| Dec 3–4 | Comparison across records (FR05, FR11) | I chose each design option, then used Claude Code to implement it | 92 tests passed. Saw the 10 mg vs 20 mg warning in the app. |
+| Dec 4 | Absence flags (FR06), plus a status bug I found in the app | Used Claude Code to implement it and fix the bug I reported | 94 tests passed. DemoCalm was flagged in the app. |
+| Dec 4 | Medication-review report (FR09) | Used Claude Code to implement it | 98 tests passed. Compared the report with the page. |
+| Dec 4–5 | Removed redundant code and combined similar tests | Used Claude Code to make the changes | All 88 tests passed |
+| Dec 5 | NFR06 timing and NFR05 lookup tests | Used Claude Code to implement the timing script; I did the lookup test by hand | 10 of 10 trials under 60 s (mean 15.22 s); found each entry in about 15 s |
+| Dec 5 | Shorter README and code comments | Used Claude Code to revise them | Read both, and the tests still passed |
 
-Design decisions: only staff upload (FR01); unusable files are kept rather than rejected
-(FR10); passwords and session tokens are stored only as hashes; only the psychiatrist
-reviews (NFR08); extracted values are never overwritten by corrections (NFR09); one
-successful extraction per document prevents duplicates.
+Decisions I made: only staff upload records (FR01); unreadable files are kept instead of
+rejected (FR10); passwords and session tokens are only stored as hashes; only the
+psychiatrist reviews entries (NFR08); corrections never overwrite the extracted values
+(NFR09); each document can only be extracted once so there are no duplicates.

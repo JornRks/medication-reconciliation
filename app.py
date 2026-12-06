@@ -1,9 +1,10 @@
-"""Streamlit UI: login, patient selection, document intake, extraction, review, report.
+"""Streamlit app for my medication reconciliation prototype.
 
-Workflow: import -> extract -> review -> finalized medication list -> report.
-The UI only holds a session token. Every data operation goes through the
-medrec modules, which re-check the token and role on each call.
-Run with:  .venv\\Scripts\\python.exe -m streamlit run app.py
+The page goes: login, upload, extraction, review, finalized list, report.
+The app only keeps the session token. The medrec functions check the login
+and role again on every call, so hiding a button isn't the only protection.
+
+Run with: .venv\\Scripts\\python.exe -m streamlit run app.py
 """
 
 import streamlit as st
@@ -366,9 +367,8 @@ else:
             + ", ".join(f"{d['document_id']} ({d['original_filename']})" for d in needing_replacement)
         )
 
-    # Plain expanders and text instead of st.dataframe: st.dataframe needs
-    # pandas, whose DLLs are blocked by Windows Application Control on the
-    # development machine. st.text also shows uploaded names literally.
+    # Not using st.dataframe here because it needs pandas, and Windows blocks
+    # pandas' DLLs on my laptop. st.text also shows file names exactly as uploaded.
     extracted_ids = extraction.extracted_document_ids(conn, token, patient_id)
 
     def status_text(document):

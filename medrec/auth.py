@@ -1,8 +1,8 @@
-"""Password verification and database-backed login sessions.
+"""Password checks and login sessions.
 
-Every protected operation in this project calls ``require_user`` with the
-caller's session token. Hiding buttons in the UI is NOT the security control;
-this check is.
+Every function that touches patient data calls require_user with the session
+token. Hiding a button in the UI isn't enough by itself, so the real check
+happens here.
 """
 
 import hashlib
@@ -57,8 +57,8 @@ def _now():
 
 
 def _token_hash(token):
-    # Only a hash of the token is stored, so a copied database file
-    # does not contain usable session tokens.
+    # Only store a hash of the token, so someone with a copy of the
+    # database can't log in with it.
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 

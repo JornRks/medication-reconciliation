@@ -1,14 +1,9 @@
-"""Report Service: the medication-review report (FR09).
+"""Builds the medication-review report (FR09).
 
-Design decisions (see README):
-- The report is built from saved data each time it is requested. Nothing is
-  stored, so it is never out of date. It carries a report ID, the generation
-  time, and TEMPLATE_VERSION (NFR10).
-- Staff and the psychiatrist can both generate it. It only reads data.
-- It has fixed sections in a fixed order (NFR05). An empty section still shows
-  its heading with "None.".
-- Only accepted entries are listed as accepted. Unreviewed entries are listed
-  separately and never as accepted (NFR04).
+The report is rebuilt from the saved data every time, so nothing is stored
+and it's never out of date. Both roles can generate it. It always has the
+same five sections, and an empty section just says "None.". Only entries the
+psychiatrist accepted are listed as accepted.
 """
 
 import uuid

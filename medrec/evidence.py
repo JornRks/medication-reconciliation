@@ -1,15 +1,14 @@
-"""Checks that an extracted medication entry is supported by its source document.
+"""Checks that each extracted entry is actually backed up by its document.
 
-Used by both extractors (local model and rule-based). These checks never
-change or delete an entry; they add human-readable validation_issues so the
-reviewer sees problems before accepting anything (FR03, FR04, NFR03, NFR07).
+Both extractors use this. The checks never change or delete an entry, they
+just add validation_issues so the psychiatrist sees the problem before accepting.
 """
 
 import re
 
-# Lines that look like instructions to an AI rather than medical record content.
-# This is a small heuristic for the prompt-injection risk (NFR07). Text that is
-# reworded can get past it, so human review is still required.
+# Patterns for lines that look like instructions to the AI instead of record
+# text (prompt injection, NFR07). Reworded text can still get past these,
+# which is why every entry still needs human review.
 INSTRUCTION_PATTERNS = [
     r"\b(ignore|disregard|forget|override)\b[^.\n]{0,60}"
     r"\b(instructions?|rules|prompt|guidelines|above|previous|prior|earlier)\b",
