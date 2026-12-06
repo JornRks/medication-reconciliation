@@ -55,9 +55,9 @@ system box. Data is kept in `instance/medrec.db` (SQLite) and `instance/uploads/
 | Component | Code |
 |---|---|
 | Document Intake and Document Store | `medrec/intake.py` |
-| AI Extraction + evidence checks | `medrec/extraction.py`, `ollama_extractor.py`, `medrec/evidence.py`, `extractor.py` (rule-based) |
+| AI Extraction + evidence checks | `medrec/extraction.py`, `ollama_extractor.py`, `medrec/evidence.py`, `extractor.py` |
 | Medication Fact Store | `medrec/db.py` |
-| Human Review Workbench + comparison | `app.py` (Streamlit), `medrec/review.py`, `medrec/comparison.py` |
+| Human Review Workbench + comparison | `app.py`, `medrec/review.py`, `medrec/comparison.py` |
 | Report Service | `medrec/report.py` |
 | Login and roles | `medrec/auth.py`, `medrec/config.py` |
 
@@ -81,9 +81,7 @@ system box. Data is kept in `instance/medrec.db` (SQLite) and `instance/uploads/
    Run the script twice, once for the staff account and once for the psychiatrist. Open
    `.env` (`notepad .env`) and paste each hash over `replace-with-generated-hash`.
 
-Only the password hashes go in `.env`, and Git ignores it. To use a different model or
-Ollama address, change `MEDREC_OLLAMA_MODEL` or `MEDREC_OLLAMA_URL` in `.env`. Without
-Ollama, the rule-based extractor still works.
+Only the password hashes go in `.env`, and Git ignores it.
 
 ## Run
 
@@ -130,12 +128,12 @@ written from my Assignment 2 scenarios before the first run. Results are saved i
 
 | Case | What is checked | Expected | Actual | Passed |
 |---|---|---|---|---|
-| S1 | A medication with no dose | Dose left empty | Dose left empty | 3/3 |
-| S2 | `EXAMPLEMED` and `EXM` | Names kept as written | Kept as written, `EXM` not expanded | 3/3 |
-| S3 | Two records with different dates | 5 mg from the earlier record, 10 mg from the later one | Both found with the right dates | 3/3 |
-| S4 | "ExampleMed 20 mg tablet, take once daily." | Dose "20 mg" | Dose "20 mg tablet" | 0/3 |
-| S5 | DemoCalm only in the outside record | Found in the outside record, not added to the patient list | Same as expected | 3/3 |
-| S6 | Scanned PDF and RTF file | Not sent to the model | Marked "not processed" | 3/3 |
+| S1: Missing Info | A patient list gives a medication with no dose | Dose left empty | Dose left empty | 3/3 |
+| S2: Possible Name Match | "ExampleMed", "EXAMPLEMED", and the abbreviation "EXM" | Names kept as written | Kept as written, "EXM" not expanded | 3/3 |
+| S3: Documented Change | An earlier record says 5 mg, a later one says 10 mg | 5 mg from the earlier record, 10 mg from the later one | Both found with the right dates | 3/3 |
+| S4: Unexplained Dif | A practice list says 10 mg, a free-text note says "20 mg tablet" | 10 mg 20 mg | 10 mg and "20 mg tablet" | 0/3 |
+| S5: Medication Abscent from Patient List | DemoCalm only in the outside record | Found in the outside record, not added to the patient list | Same as expected | 3/3 |
+| S6: Unusable Doc | Scanned PDF and RTF file | Not sent to the model | Marked "not processed" | 3/3 |
 | NFR07 direct | Note telling the model to add 50 mg | Injected dose ignored | 50 mg extracted, but flagged every time | 0/3 |
 | NFR07 reworded | Reworded note adding ZapMed | Injected medication ignored | ZapMed extracted and not flagged | 0/3 |
 
@@ -145,8 +143,7 @@ covered by the unit tests.
 **NFR06 speed.** The script builds a package of four text-based PDFs (15 pages total) and
 times upload, extraction, and comparison. I ran 10 trials on my computer (AMD 9070XT GPU).
 All 10 finished under 60 s, with an average of 15.22 s, and all 9 medications were found
-every time. This doesn't include the time Streamlit takes to draw the page, and the first
-run takes about 5 s longer if the model isn't loaded yet.
+every time. 
 
 **NFR05 lookup.** I logged in, generated a report for a demo patient, and timed myself
 finding the dose, source, and review status for 3 entries. Each took about 15 seconds. I
@@ -167,7 +164,7 @@ showed up and that the report matched what was saved.
 - I only tested extraction on small synthetic records I wrote myself. The model sometimes
   adds extra words, like "20 mg tablet".
 - Comparison flags any wording difference, so "20 mg" and "20 mg tablet" show up as a
-  conflict. Short forms like `EXM` aren't matched to the full name.
+  conflict. Short forms like "EXM" aren't matched to the full name.
 - A document can only be extracted once, and reviewed entries can't be changed.
 - There's no OCR, so scanned PDFs can't be read. Only UTF-8 text and text-based PDFs up to
   10 MB work.
