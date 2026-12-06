@@ -94,19 +94,15 @@ Open Ollama from the Start menu so it is running, then:
 The app opens at http://localhost:8501. To start over with an empty database, stop the app
 and delete the `instance` folder.
 
-### Demo walkthrough
+### Demo walkthrough - Screen Shots In Report
 
-1. Log in as **staff**, select `DEMO-001`, and upload `samples/demo001_patient_list.txt`
-   (*Patient-provided list*) and `samples/demo001_outside_record.pdf` (*Outside record*).
+1. Log in as **staff**, select patient `DEMO-001` from sidebar.
+2. Upload `samples/demo001_patient_list.txt` as a patient-provided list and `samples/demo001_outside_record.pdf` as an outside record. Upload `samples/demo001_scanned_only.pdf` to demonstrate how unreadable documents are marked as "not processed".
    You can also upload `samples/demo001_scanned_only.pdf` to see a file marked
    "not processed".
-2. Open each document, choose *Local model (Ollama)*, and click **Extract medications**.
-3. Log in as the **psychiatrist**. Check each entry against its quote, correct it if needed,
-   and **Accept** or **Reject**. The comparison section shows the 10 mg vs 20 mg dose
-   conflict.
-4. Accepted entries show up under *Finalized medication list*.
-5. Upload and extract `evaluation/records/nfr07_injection_direct.txt` to see the injection
-   warning. The flagged entry can't be accepted until the checkbox is ticked.
+3. Open each readable document, choose **Local model (Ollama)**, and click **Extract medications**. Review the extracted medication information, supporting quotes, and missing fields.
+4. View the **Comparison across records** section to see the conflicting doses and statuses across the submitted documents.
+5. Log out of the staff account and log in as the psychiatrist. Review each entry against its source, correct it if needed, and accept or reject it. Accepted entries appear under **Finalized medication list**.
 6. Click **Generate report** and download it.
 
 ## Testing and evaluation
