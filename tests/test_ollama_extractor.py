@@ -251,17 +251,16 @@ class TestFailures(unittest.TestCase):
 
         self.assert_fails(post, "model 'qwen3:8b' not found")
 
-    def test_reply_without_message(self):
-        self.assert_fails(lambda url, json, timeout: FakeResponse(200, {"done": True}), "did not contain")
-
-    def test_invalid_json_content(self):
-        self.assert_fails(fake_post_returning(content="Here are the medications: ExampleMed"), "valid JSON")
-
-    def test_json_without_medications_list(self):
-        self.assert_fails(fake_post_returning(content='{"drugs": []}'), "'medications' list")
-
-    def test_medication_that_is_not_an_object(self):
-        self.assert_fails(fake_post_returning(content='{"medications": ["ExampleMed"]}'), "must be an object")
+    def test_bad_model_reply_gives_a_clear_error(self):
+        cases = [
+            (lambda url, json, timeout: FakeResponse(200, {"done": True}), "did not contain"),
+            (fake_post_returning(content="Here are the medications: ExampleMed"), "valid JSON"),
+            (fake_post_returning(content='{"drugs": []}'), "'medications' list"),
+            (fake_post_returning(content='{"medications": ["ExampleMed"]}'), "must be an object"),
+        ]
+        for post, message_part in cases:
+            with self.subTest(expected=message_part):
+                self.assert_fails(post, message_part)
 
 
 if __name__ == "__main__":

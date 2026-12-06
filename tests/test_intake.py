@@ -117,14 +117,16 @@ class TestNotProcessedDocuments(IntakeTestCase):
         listed = intake.list_documents(self.conn, self.token, "DEMO-001")
         self.assertIn(document["document_id"], [d["document_id"] for d in listed])
 
-    def test_empty_text_file(self):
-        self.assert_not_processed(self.submit(data=b""), "empty")
-
-    def test_whitespace_only_text_file(self):
-        self.assert_not_processed(self.submit(data=b"  \n\t\n"), "no readable text")
-
-    def test_non_utf8_text_file(self):
-        self.assert_not_processed(self.submit(data=b"Dose: \xff\xfe 10 mg"), "UTF-8")
+    def test_unreadable_files_are_kept_as_not_processed(self):
+        cases = [
+            ("list.txt", b"", "empty"),
+            ("list.txt", b"  \n\t\n", "no readable text"),
+            ("list.txt", b"Dose: \xff\xfe 10 mg", "UTF-8"),
+            ("broken.pdf", b"%PDF-1.4 garbage", "could not be read"),
+        ]
+        for filename, data, reason in cases:
+            with self.subTest(reason=reason):
+                self.assert_not_processed(self.submit(filename=filename, data=data), reason)
 
     def test_unsupported_file_type_keeps_original_bytes(self):
         data = b"PK\x03\x04 fake word document"
@@ -141,30 +143,23 @@ class TestNotProcessedDocuments(IntakeTestCase):
         self.assert_not_processed(document, "scanned")
         self.assertEqual(document["page_count"], 2)
 
-    def test_corrupt_pdf(self):
-        self.assert_not_processed(self.submit(filename="broken.pdf", data=b"%PDF-1.4 garbage"), "could not be read")
-
 
 class TestInvalidInput(IntakeTestCase):
     """Bad form input is rejected and leaves no record or file behind."""
 
-    def assert_rejected(self, **kwargs):
-        with self.assertRaises(ValueError):
-            self.submit(**kwargs)
-        self.assertEqual(self.document_count(), 0)
-        self.assertEqual(self.stored_files(), [])
-
-    def test_unknown_patient(self):
-        self.assert_rejected(patient_id="REAL-PATIENT-1")
-
-    def test_blank_source(self):
-        self.assert_rejected(source="   ")
-
-    def test_invalid_source_type(self):
-        self.assert_rejected(source_type="pharmacy")
-
-    def test_bad_document_date(self):
-        self.assert_rejected(document_date="11/15/2026")
+    def test_bad_form_input_stores_nothing(self):
+        cases = [
+            {"patient_id": "REAL-PATIENT-1"},
+            {"source": "   "},
+            {"source_type": "pharmacy"},
+            {"document_date": "11/15/2026"},
+        ]
+        for bad_input in cases:
+            with self.subTest(**bad_input):
+                with self.assertRaises(ValueError):
+                    self.submit(**bad_input)
+                self.assertEqual(self.document_count(), 0)
+                self.assertEqual(self.stored_files(), [])
 
 
 class TestPatientSeparation(IntakeTestCase):

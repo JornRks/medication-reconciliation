@@ -206,7 +206,7 @@ There are three different kinds of evidence. Keep them apart when reading result
 .venv\Scripts\python.exe -m unittest discover -v
 ```
 
-98 tests. They prove that *our code* behaves as designed. Model answers are replaced by
+88 tests. They prove that *our code* behaves as designed. Model answers are replaced by
 fakes, so **they say nothing about model accuracy**.
 
 | File | What it checks | Requirements |

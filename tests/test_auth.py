@@ -83,15 +83,13 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(settings.accounts["staff_demo"]["role"], "staff")
         self.assertEqual(settings.accounts["psychiatrist_demo"]["role"], "psychiatrist")
 
-    def test_missing_values_are_rejected(self):
-        with self.assertRaises(ConfigError):
-            load_settings({})
-
-    def test_placeholder_hash_is_rejected(self):
-        env = self.valid_env()
-        env["MEDREC_STAFF_PASSWORD_HASH"] = "replace-with-generated-hash"
-        with self.assertRaises(ConfigError):
-            load_settings(env)
+    def test_missing_values_or_placeholder_hash_are_rejected(self):
+        placeholder = self.valid_env()
+        placeholder["MEDREC_STAFF_PASSWORD_HASH"] = "replace-with-generated-hash"
+        for env in ({}, placeholder):
+            with self.subTest(env="empty" if not env else "placeholder hash"):
+                with self.assertRaises(ConfigError):
+                    load_settings(env)
 
     def test_same_username_for_both_roles_is_rejected(self):
         env = self.valid_env()
